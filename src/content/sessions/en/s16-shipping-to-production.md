@@ -62,8 +62,8 @@ walkthroughs:
       def select_model(messages) -> str:
           token_count = count_tokens(messages)
           if token_count < 2000:
-              return "claude-haiku-4-5-20251001"
-          return "claude-sonnet-4-6"
+              return "claude-haiku-5-5"
+          return "claude-sonnet-5-5"
     steps:
       - lines: [1, 10]
         annotation: "The production loop integrates everything: tracer records every call, guardrail checks every tool, retries handle failures. This is the Agent Loop after it grew up."
@@ -76,7 +76,7 @@ walkthroughs:
 challenges:
   - tier: "warmup"
     text: "Calculate the cost difference: running 100 agent tasks where each uses 10k input + 2k output tokens. Compare all-Sonnet vs. routing 70% to Haiku."
-    hint: "Check current pricing at docs.anthropic.com. Haiku is roughly 10-20x cheaper per token."
+    hint: "Multiply each model’s input and output token counts by the rates below."
   - tier: "build"
     text: "Add streaming to the agent loop: use `client.messages.stream()` and print tokens as they arrive. Show a spinner during tool execution."
     hint: "Use `with client.messages.stream(...) as stream: for text in stream.text_stream: print(text, end='', flush=True)`"
@@ -119,7 +119,7 @@ client = anthropic.Anthropic()
 def stream_response(messages: list) -> anthropic.types.Message:
     """Stream tokens to stdout as they arrive, return the full message."""
     with client.messages.stream(
-        model="claude-sonnet-4-6",
+        model="claude-sonnet-5-5",
         messages=messages,
         tools=TOOLS,
         max_tokens=8000,
@@ -198,8 +198,8 @@ def select_model(messages: list) -> str:
     """Route to cheap or expensive model based on context size."""
     token_count = count_tokens(messages)
     if token_count < 2000:
-        return "claude-haiku-4-5-20251001"  # fast, cheap
-    return "claude-sonnet-4-6"     # powerful, expensive
+        return "claude-haiku-5-5"  # fast, cheap
+    return "claude-sonnet-5-5"     # powerful, expensive
 
 def count_tokens(messages: list) -> int:
     """Estimate token count from message content."""
@@ -214,12 +214,19 @@ def count_tokens(messages: list) -> int:
     return total
 ```
 
-Concrete cost calculation: [Haiku 4.5](https://platform.claude.com/docs/en/about-claude/pricing) costs $1/M input and $5/M output tokens. Sonnet 4.6 costs $3/M input and $15/M output tokens. For 100 agent tasks, each using 10k input + 2k output tokens:
+### Choose a model using a fixed task set
 
-- **All-Sonnet**: 100 x (10k x $3/M + 2k x $15/M) = 100 x ($0.03 + $0.03) = **$6.00**
-- **70% Haiku + 30% Sonnet**: 70 x ($0.01 + $0.01) + 30 x ($0.03 + $0.03) = $1.40 + $1.80 = **$3.20**
+Start with `claude-sonnet-5-5` for general reviews. Compare `claude-haiku-5-5` on routine decisions and `claude-opus-5-5` on multi-file changes. For demanding long-running tasks, evaluate `claude-fable-5-2` separately if available. [Check model IDs and availability](https://platform.claude.com/docs/en/about-claude/models/overview).
 
-This saves about 47% in the example. Replay the same tasks on both routes and include retries in the bill. A cheaper call can still cost more per successful task.
+Using [standard Claude API rates](https://platform.claude.com/docs/en/about-claude/pricing) on 15 December 2026, assume 100 calls with 10,000 uncached input tokens and 2,000 output tokens each. Exclude batch discounts and tool charges.
+
+| Model | Input per million | Output per million | 100 calls |
+| --- | ---: | ---: | ---: |
+| Haiku 5.5 | $0.10 | $0.50 | $0.20 |
+| Sonnet 5.5 | $2 | $10 | $4.00 |
+| Opus 5.5 | $4 | $20 | $8.00 |
+
+Routing 70 calls to Haiku and 30 to Sonnet costs $0.14 + $1.20 = **$1.34**, a 66.5% saving versus Sonnet alone. This example assumes a known workload mix. The length heuristic above would route all 100 identical-length inputs to Sonnet. Replay real tasks and compare cost per passing task including retries. For Haiku prompts over 100,000 tokens, use $0.50 input and $2.50 output per million.
 
 ## Cost Tracking
 
@@ -238,8 +245,9 @@ class CostTracker:
 
     # Pricing per million tokens (update as pricing changes)
     PRICING = {
-        "claude-haiku-4-5-20251001":  {"input": 1.00, "output": 5.00},
-        "claude-sonnet-4-6": {"input": 3.00, "output": 15.00},
+        "claude-haiku-5-5":  {"input": 0.10, "output": 0.50},
+        "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+        "claude-opus-5-5": {"input": 4.00, "output": 20.00},
     }
 
     def record(self, model: str, input_tokens: int, output_tokens: int):
@@ -263,7 +271,9 @@ class CostTracker:
         return self.total_cost_usd() < self.budget_limit_usd
 
     def _calculate_cost(self, model: str, inp: int, out: int) -> float:
-        pricing = self.PRICING.get(model, {"input": 3.0, "output": 15.0})
+        pricing = self.PRICING[model]
+        if model == "claude-haiku-5-5" and inp > 100_000:
+            pricing = {"input": 0.50, "output": 2.50}
         return (inp * pricing["input"] + out * pricing["output"]) / 1_000_000
 ```
 

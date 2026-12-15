@@ -62,8 +62,8 @@ walkthroughs:
       def select_model(messages) -> str:
           token_count = count_tokens(messages)
           if token_count < 2000:
-              return "claude-haiku-4-5-20251001"
-          return "claude-sonnet-4-6"
+              return "claude-haiku-5-5"
+          return "claude-sonnet-5-5"
     steps:
       - lines: [1, 10]
         annotation: "לולאת הפרודקשן משלבת הכל: ה-tracer מתעד כל קריאה, ה-guardrail בודק כל כלי, retries מטפלים בכשלים. זו לולאת הסוכן אחרי שגדלה."
@@ -76,7 +76,7 @@ walkthroughs:
 challenges:
   - tier: "warmup"
     text: "חשבו את הפרש העלויות: הרצת 100 משימות סוכן שכל אחת משתמשת ב-10k input + 2k output טוקנים. השוו הכל-Sonnet מול ניתוב 70% ל-Haiku."
-    hint: "בדקו תמחור נוכחי ב-docs.anthropic.com. Haiku זול בערך פי 10-20 לטוקן."
+    hint: "הכפילו בנפרד את כמויות הקלט והפלט בתעריפים שבטבלה."
   - tier: "build"
     text: "הוסיפו streaming ללולאת הסוכן: השתמשו ב-`client.messages.stream()` והדפיסו טוקנים כשהם מגיעים. הציגו spinner בזמן ביצוע כלים."
     hint: "השתמשו ב-`with client.messages.stream(...) as stream: for text in stream.text_stream: print(text, end='', flush=True)`"
@@ -108,7 +108,7 @@ Retries        →  לשרוד rate limits וכשלים חולפים
 ```python
 def stream_response(messages: list) -> anthropic.types.Message:
     with client.messages.stream(
-        model="claude-sonnet-4-6",
+        model="claude-sonnet-5-5",
         messages=messages,
         tools=TOOLS,
         max_tokens=8000,
@@ -150,15 +150,23 @@ def call_with_retry(messages: list, max_retries: int = 4):
 def select_model(messages: list) -> str:
     token_count = count_tokens(messages)
     if token_count < 2000:
-        return "claude-haiku-4-5-20251001"
-    return "claude-sonnet-4-6"
+        return "claude-haiku-5-5"
+    return "claude-sonnet-5-5"
 ```
 
-חישוב עלות קונקרטי: ל-100 משימות סוכן, כל אחת 10k input + 2k output:
-- **הכל-Sonnet**: **$6.00**
-- **70% Haiku + 30% Sonnet**: **$3.20**
+### השוואת מודלים על אותן משימות
 
-בדוגמה הזו נחסוך כ־47% לפי [מחירי המודלים](https://platform.claude.com/docs/en/about-claude/pricing). אם שיעור ההצלחה ירד, ניסיונות חוזרים עלולים למחוק את החיסכון.
+התחילו עם `claude-sonnet-5-5` לסקירות רגילות. בדקו את `claude-haiku-5-5` להחלטות פשוטות ואת `claude-opus-5-5` לשינויים בכמה קבצים. למשימות ארוכות ומורכבות אפשר לבדוק בנפרד גם את `claude-fable-5-2` אם יש לכם גישה. [רשימת המודלים](https://platform.claude.com/docs/en/about-claude/models/overview).
+
+לפי [התעריפים הרגילים](https://platform.claude.com/docs/en/about-claude/pricing) ב־15 בדצמבר 2026, נחשב 100 קריאות עם 10,000 טוקני קלט ו־2,000 טוקני פלט בכל קריאה, ללא מטמון, הנחות אצווה או עלויות כלים.
+
+| מודל | מיליון טוקני קלט | מיליון טוקני פלט | 100 קריאות |
+| --- | ---: | ---: | ---: |
+| Haiku 5.5 | $0.10 | $0.50 | $0.20 |
+| Sonnet 5.5 | $2 | $10 | $4.00 |
+| Opus 5.5 | $4 | $20 | $8.00 |
+
+ניתוב 70 קריאות ל־Haiku ועוד 30 ל־Sonnet יעלה **$1.34** במקום $4, חיסכון של 66.5%. זו חלוקה שנקבעה מראש. הניתוב לפי אורך בדוגמה למעלה היה שולח את כל הקריאות באורך הזה ל־Sonnet. השוו עלות למשימה שהצליחה כולל ניסיונות חוזרים. מעל 100,000 טוקני קלט תעריפי Haiku הם $0.50 לקלט ו־$2.50 לפלט למיליון טוקנים.
 
 ## מה השתנה מ[תצפית](/he/s15-observability)
 
