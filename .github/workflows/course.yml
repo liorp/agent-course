@@ -10,28 +10,26 @@ jobs:
       ASTRO_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v7
+      - name: Keep paid files and delivery services out of the course
+        run: |
+          if git ls-files | grep -Ei '(^|/)(review-kit|agent-course-private)(/|$)|[.]zip$|^api/kit[.]'; then
+            exit 1
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: node --test tests/kit.node.js
       - run: npx playwright install --with-deps chromium
       - run: npm run build && npx playwright test funnel.spec.ts
       - name: Check the offer with synthetic settings
         env:
           KIT_PAYMENT_URL: https://buy.stripe.com/test_example
-          KIT_PAYMENT_LINK_ID: plink_test
-          KIT_FROM: test@example.com
-          KIT_SIGNING_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-          KIT_ZIP_BASE64: UEsDBA==
-          KIT_ORIGIN: https://example.com
-          STRIPE_WEBHOOK_SECRET: whsec_test
-          RESEND_API_KEY: local
+          KIT_DELIVERY_VERIFIED: 'yes'
         run: npm run build && npx playwright test funnel.spec.ts
-      - name: Check SUMIT checkout without Stripe or Resend
+      - name: Check SUMIT checkout
         env:
           KIT_PAYMENT_URL: https://pay.sumit.co.il/example/kit/
-          KIT_SUMIT_DELIVERY_VERIFIED: 'yes'
-          GA_API_SECRET: dummy
+          KIT_DELIVERY_VERIFIED: 'yes'
+          KIT_ATTRIBUTION: 'yes'
         run: npm run build && npx playwright test funnel.spec.ts

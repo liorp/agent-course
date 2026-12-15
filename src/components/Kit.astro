@@ -4,28 +4,21 @@ import { getLangFromUrl } from '@/i18n/ui';
 const he = getLangFromUrl(Astro.url) === 'he';
 const link = process.env.KIT_PAYMENT_URL;
 const sumit = /^https:\/\/pay\.sumit\.co\.il\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/?$/.test(link || '');
-if (sumit && process.env.KIT_SUMIT_DELIVERY_VERIFIED !== 'yes') {
-  throw new Error('Verify SUMIT post-payment delivery before enabling checkout');
-}
-if (link && !sumit && (!/^https:\/\/buy\.stripe\.com\/[\w]+$/.test(link)
-  || ['KIT_PAYMENT_LINK_ID', 'STRIPE_WEBHOOK_SECRET', 'KIT_ZIP_BASE64', 'KIT_SIGNING_KEY',
-      'RESEND_API_KEY', 'KIT_FROM', 'KIT_ORIGIN'].some(key => !process.env[key])
-  || !process.env.KIT_ZIP_BASE64?.startsWith('UEsDB')
-  || process.env.KIT_SIGNING_KEY!.length < 32
-  || !/^https:\/\/[a-z0-9.-]+$/.test(process.env.KIT_ORIGIN!))) {
-  throw new Error('Check kit delivery configuration before enabling checkout');
+if (link && ((!sumit && !/^https:\/\/buy\.stripe\.com\/[\w]+$/.test(link))
+  || process.env.KIT_DELIVERY_VERIFIED !== 'yes')) {
+  throw new Error('Verify the hosted payment link and delivery before enabling checkout');
 }
 ---
 <aside class="kit" data-pagefind-ignore aria-label={he ? 'ערכת פיתוח' : 'Developer kit'}>
   <div>
     <strong>{he ? 'ערכת פיתוח לבדיקת קוד' : 'Code review developer kit'}</strong>
     <p>{he
-      ? 'הריצו ב־Python שני סוקרי קוד על אותו שינוי והשוו את הממצאים למקרי הבדיקה. הערכה באנגלית. כל השיעורים בחינם.'
-      : 'Run two Python reviewers on the same diff and score their findings against test cases. All lessons stay free.'}</p>
+      ? 'הריצו ב־TypeScript שני סוקרי קוד על אותו שינוי והשוו את הממצאים למקרי הבדיקה. הערכה באנגלית. כל השיעורים בחינם.'
+      : 'Run two TypeScript reviewers on the same diff and score their findings against test cases. All lessons stay free.'}</p>
     <a href="/review-case.json" download>{he ? 'הורדת דוגמה בחינם (JSON)' : 'Download a free test case (JSON)'}</a>
   </div>
   {link && <div class="offer">
-    <a class="buy" href={link} data-attribution={!sumit && process.env.GA_API_SECRET ? "enabled" : undefined}>{he ? 'לרכישת הערכה' : 'Get the kit'} · <bdi>$29</bdi></a>
+    <a class="buy" href={link} data-attribution={!sumit && process.env.KIT_ATTRIBUTION === 'yes' ? "enabled" : undefined}>{he ? 'לרכישת הערכה' : 'Get the kit'} · <bdi>$29</bdi></a>
     <small>{he ? 'תשלום חד־פעמי · הערכה במייל' : 'One payment · Delivered by email'}</small>
     <small>{he ? 'שימוש ב־API בתשלום נפרד' : 'Live API usage costs extra'}</small>
   </div>}
