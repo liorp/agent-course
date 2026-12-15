@@ -12,4 +12,4 @@ The signed URL is a bearer link. Buyers keep the downloaded copy. Reissue expire
 
 ## Checks
 
-Use Node 22.12+ and npm ci. Run node --test tests/kit.node.js, npm run build, then npm test after npx playwright install chromium. The checked-in visual baselines are macOS only. Set PW_CHANNEL=chrome to use installed Chrome. To test checkout locally, export dummy settings as in the CI workflow and run the funnel spec against that build.
+Use Node 22.23.4+ and npm ci. Run node --test tests/kit.node.js, npm run build, then npm test after npx playwright install chromium. The checked-in visual baselines are macOS only. Set PW_CHANNEL=chrome to use installed Chrome. To test checkout locally, export dummy settings as in the CI workflow and run the funnel spec against that build.
