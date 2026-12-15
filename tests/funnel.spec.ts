@@ -12,7 +12,7 @@ for (const lang of ['en', 'he']) {
     if (link) {
       await expect(kit.locator('.buy')).toHaveAttribute('href', link);
       await expect(kit.locator('.buy')).toContainText('$29');
-      if (link.startsWith('https://pay.sumit.co.il/')) {
+      if (!link.startsWith('https://buy.stripe.com/')) {
         await expect(kit.locator('.buy')).not.toHaveAttribute('data-attribution');
       }
       await kit.locator('.buy').evaluate(a => a.addEventListener('click', e => e.preventDefault()));

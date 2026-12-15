@@ -34,3 +34,9 @@ jobs:
           KIT_DELIVERY_VERIFIED: 'yes'
           KIT_ATTRIBUTION: 'yes'
         run: npm run build && npx playwright test funnel.spec.ts
+      - name: Check Gumroad checkout
+        env:
+          KIT_PAYMENT_URL: https://example.gumroad.com/l/review-kit
+          KIT_DELIVERY_VERIFIED: 'yes'
+          KIT_ATTRIBUTION: 'yes'
+        run: npm run build && npx playwright test funnel.spec.ts
