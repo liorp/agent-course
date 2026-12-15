@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://agent-course.vercel.app',
+  site: 'https://agent-course.liorp.dev',
   integrations: [react(), sitemap()],
   vite: {
     build: {

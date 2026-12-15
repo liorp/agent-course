@@ -370,6 +370,14 @@ Now `python run_evals.py` returns exit code 0 on success, 1 on failure. Any CI s
 | Output | Merged branch | JSON report with scores |
 | Feedback loop | Agent reports to lead | Eval suite reports to developer |
 
+## Lab — One success or three in a row?
+
+Run each case three times from clean state. For results `[pass, fail, pass]`, **pass@3** counts the case as solved at least once. **pass^3** counts it as inconsistent because all three must pass. Average each indicator across cases. Use the first when a developer picks a candidate and the second when a workflow must behave reliably on every attempt.
+
+Try the [cart diff](/review-case.json). Give the reviewer only the diff. Grade whether it spotted both the empty cart and the missing second item. Include an unchanged implementation as a control. Flag a reviewer that reports the same problems on the control.
+
+[Source](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+
 ## Key Takeaway
 
 Evals close the loop. Without them, every change to your agent is a guess — you hope it got better, you assume nothing broke. With an eval harness, you **know**. Define your scenarios, write your checkers, run the suite, and read the scores. The agent is only as good as your ability to measure it. Now you can measure it.

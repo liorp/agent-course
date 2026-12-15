@@ -46,7 +46,7 @@ export const GET: APIRoute = ({ params }) => {
   <text x="80" y="100" font-size="28" fill="#ffcc00" font-family="monospace" font-weight="bold">🤖 AgentCourse</text>
   <text x="80" y="280" font-size="56" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="bold">${esc(title)}</text>
   <text x="80" y="360" font-size="28" fill="#a0a0cc" font-family="system-ui,sans-serif" font-style="italic">"${esc(subtitle)}"</text>
-  <text x="80" y="560" font-size="22" fill="#666699" font-family="monospace">agent-course.vercel.app</text>
+  <text x="80" y="560" font-size="22" fill="#666699" font-family="monospace">agent-course.liorp.dev</text>
 </svg>`;
 
   return new Response(svg, {

@@ -9,10 +9,11 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   use: {
     baseURL: 'http://localhost:4321',
+    channel: process.env.PW_CHANNEL,
     screenshot: 'only-on-failure',
   },
   webServer: {
-    command: 'npx astro preview --port 4321',
+    command: 'npx astro preview --ignore-lock --port 4321',
     port: 4321,
     reuseExistingServer: !process.env.CI,
   },

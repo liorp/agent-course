@@ -1,0 +1,8 @@
+{
+  "diff": "--- a/cart.ts\n+++ b/cart.ts\n@@ -1,3 +1,3 @@\n export function total(items: number[]) {\n-  return items.reduce((a, b) => a + b, 0);\n+  return items[0];\n }",
+  "expected": ["empty", "multiple"],
+  "examples": [
+    {"items": [], "total": 0},
+    {"items": [4, 7], "total": 11}
+  ]
+}

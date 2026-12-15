@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await page.route(/^https:/, route => route.abort());
+});
+
 test.describe('Visual Regression', () => {
   test('English landing page', async ({ page }) => {
     await page.goto('/en/');

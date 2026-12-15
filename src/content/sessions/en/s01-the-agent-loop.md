@@ -93,7 +93,7 @@ challenges:
     hint: "Think about what stop_reason the API returns when the model has no tool calls to make."
   - tier: "build"
     text: "Clone the repo, run `python agents/s01_agent_loop.py`, and ask it to create a file. Watch the tool calls in the terminal."
-    hint: "Set `MODEL_ID=claude-sonnet-4-20250514` in your `.env` file"
+    hint: "Set `MODEL_ID=claude-sonnet-5-5` in your `.env` file"
   - tier: "stretch"
     text: "Add a turn counter to the agent loop that limits execution to 20 turns maximum. Print a warning when the agent hits the limit. Then test it by giving the agent an impossible task."
     hint: "Add a `turns` variable before the while loop and increment it each iteration."

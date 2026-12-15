@@ -16,7 +16,6 @@ const fullTitle = `${title} | ${ui['site.title']}`;
 const desc = description || ui['site.description'];
 
 const GA_ID = import.meta.env.PUBLIC_GA_ID || 'G-3BWQKR3GM4';
-const ADSENSE_ID = import.meta.env.PUBLIC_ADSENSE_ID || 'ca-pub-4529248472834919';
 
 const pathWithoutLocale = Astro.url.pathname.replace(`/${locale}/`, '').replace(/\/$/, '');
 const ogImagePath = pathWithoutLocale ? `/og/${locale}/${pathWithoutLocale}.svg` : `/og/${locale}.svg`;
@@ -61,22 +60,18 @@ const ogImagePath = pathWithoutLocale ? `/og/${locale}/${pathWithoutLocale}.svg`
 
   {GA_ID && (
     <>
-      <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
       <script define:vars={{ GA_ID }}>
         window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
+        window.gtag = function(){dataLayer.push(arguments);};
         gtag('js', new Date());
-        gtag('config', GA_ID);
+        if (location.hostname === 'agent-course.liorp.dev') {
+          const analytics = document.createElement('script');
+          analytics.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+          document.head.appendChild(analytics);
+          gtag('config', GA_ID);
+        }
       </script>
     </>
-  )}
-
-  {ADSENSE_ID && (
-    <script
-      async
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_ID}`}
-      crossorigin="anonymous"
-    ></script>
   )}
 
   <title>{fullTitle}</title>
