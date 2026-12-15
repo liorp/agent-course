@@ -3,7 +3,11 @@ import { getLangFromUrl } from '@/i18n/ui';
 
 const he = getLangFromUrl(Astro.url) === 'he';
 const link = process.env.KIT_PAYMENT_URL;
-if (link && (!/^https:\/\/buy\.stripe\.com\/[\w]+$/.test(link)
+const sumit = /^https:\/\/pay\.sumit\.co\.il\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/?$/.test(link || '');
+if (sumit && process.env.KIT_SUMIT_DELIVERY_VERIFIED !== 'yes') {
+  throw new Error('Verify SUMIT post-payment delivery before enabling checkout');
+}
+if (link && !sumit && (!/^https:\/\/buy\.stripe\.com\/[\w]+$/.test(link)
   || ['KIT_PAYMENT_LINK_ID', 'STRIPE_WEBHOOK_SECRET', 'KIT_ZIP_BASE64', 'KIT_SIGNING_KEY',
       'RESEND_API_KEY', 'KIT_FROM', 'KIT_ORIGIN'].some(key => !process.env[key])
   || !process.env.KIT_ZIP_BASE64?.startsWith('UEsDB')
@@ -21,8 +25,8 @@ if (link && (!/^https:\/\/buy\.stripe\.com\/[\w]+$/.test(link)
     <a href="/review-case.json" download>{he ? 'הורדת דוגמה בחינם (JSON)' : 'Download a free test case (JSON)'}</a>
   </div>
   {link && <div class="offer">
-    <a class="buy" href={link} data-attribution={process.env.GA_API_SECRET ? "enabled" : undefined}>{he ? 'לרכישת הערכה' : 'Get the kit'} · <bdi>$29</bdi></a>
-    <small>{he ? 'תשלום חד־פעמי · קישור במייל' : 'One payment · Link by email'}</small>
+    <a class="buy" href={link} data-attribution={!sumit && process.env.GA_API_SECRET ? "enabled" : undefined}>{he ? 'לרכישת הערכה' : 'Get the kit'} · <bdi>$29</bdi></a>
+    <small>{he ? 'תשלום חד־פעמי · הערכה במייל' : 'One payment · Delivered by email'}</small>
     <small>{he ? 'שימוש ב־API בתשלום נפרד' : 'Live API usage costs extra'}</small>
   </div>}
 </aside>

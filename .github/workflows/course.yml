@@ -29,3 +29,9 @@ jobs:
           STRIPE_WEBHOOK_SECRET: whsec_test
           RESEND_API_KEY: local
         run: npm run build && npx playwright test funnel.spec.ts
+      - name: Check SUMIT checkout without Stripe or Resend
+        env:
+          KIT_PAYMENT_URL: https://pay.sumit.co.il/example/kit/
+          KIT_SUMIT_DELIVERY_VERIFIED: 'yes'
+          GA_API_SECRET: dummy
+        run: npm run build && npx playwright test funnel.spec.ts
