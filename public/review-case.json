@@ -1,0 +1,8 @@
+{
+  "diff": "--- a/cart.py\n+++ b/cart.py\n@@ -1,2 +1,2 @@\n def total(items):\n-    return sum(items)\n+    return items[0]",
+  "expected": ["empty", "multiple"],
+  "examples": [
+    {"items": [], "total": 0},
+    {"items": [4, 7], "total": 11}
+  ]
+}

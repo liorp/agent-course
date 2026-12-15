@@ -180,6 +180,18 @@ def hard_compact(messages: list) -> list:
 | Token limit    | Hit and crash    | Soft limit at 50k, hard at 80k |
 | History        | Unbounded        | Compacted on demand            |
 
+## Lab — Resume after a lost response
+
+Stop a run just after it creates a ticket. The next model sees only a checkpoint.
+
+```json
+{"task":"report failure","request_id":"run-42","state":"sent","next":"look up run-42"}
+```
+
+Before retrying, query the ticket service by request ID. If the ticket exists, save its ID and finish. If the service cannot confirm the outcome, pause for reconciliation. Test by dropping the first response. A passing run leaves exactly one ticket, even with an empty chat history.
+
+[Source](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+
 ## Key Takeaway
 
 Context compression is what makes long-running agents practical. The three-layer strategy is progressive: do the cheapest thing first (micro), escalate only when needed (mid), and as a last resort ask the model to summarize itself (hard). The loop code barely changes — just wrap `messages` through `maybe_compact()` before each LLM call.

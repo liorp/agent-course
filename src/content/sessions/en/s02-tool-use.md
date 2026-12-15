@@ -140,6 +140,14 @@ TOOL_HANDLERS = {
 
 The loop is identical. The only growth is in the tools array and the dispatch map. This pattern scales indefinitely — subsequent sessions keep adding tools without touching the loop.
 
+## Lab — Find a tool before loading it
+
+Imagine 80 tools for a support desk. Keep ticket lookup available on every turn. Mark rarely used tools such as invoice export with `defer_loading: true` when using Claude tool search. Give each a distinct description so a search for “export last month's invoice” finds the right schema.
+
+Replay ten tickets once with all schemas and once with search. Record input tokens, time to first useful result and wrong tool selections. If “find my receipt” fails, improve the description and rerun both versions. Always check access again at execution.
+
+[Source](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool)
+
 ## Key Takeaway
 
 Adding a tool to an agent means two things: (1) a JSON schema the model sees, (2) a handler function the harness calls. The loop never changes. This is the foundation of harness engineering — the model gets more capable without the core architecture growing more complex.

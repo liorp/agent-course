@@ -9,6 +9,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   use: {
     baseURL: 'http://localhost:4321',
+    channel: process.env.PW_CHANNEL,
     screenshot: 'only-on-failure',
   },
   webServer: {

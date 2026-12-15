@@ -1,0 +1,31 @@
+name: Course
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  course:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test tests/kit.node.js
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build && npx playwright test funnel.spec.ts
+      - name: Check the offer with synthetic settings
+        env:
+          KIT_PAYMENT_URL: https://buy.stripe.com/test_example
+          KIT_PAYMENT_LINK_ID: plink_test
+          KIT_FROM: test@example.com
+          KIT_SIGNING_KEY: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          KIT_ZIP_BASE64: UEsDBA==
+          KIT_ORIGIN: https://example.com
+          STRIPE_WEBHOOK_SECRET: whsec_test
+          RESEND_API_KEY: local
+        run: npm run build && npx playwright test funnel.spec.ts

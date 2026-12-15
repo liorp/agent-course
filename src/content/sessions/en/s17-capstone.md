@@ -476,6 +476,14 @@ Count the session references. Every single concept from s01 through s16 appears 
 | [s15](/en/s15-observability) | Observability | Full trace of every review session for debugging |
 | [s16](/en/s16-shipping-to-production) | Production | Retries, streaming, cost tracking, model routing |
 
+## Lab — Make the repository teach the next reviewer
+
+Write a short `AGENTS.md` pointing to the review rubric, test command and one graded example. Put the detailed rubric in version control beside the fixtures. Start a fresh agent with only the repository and a sample diff. Can it find the rubric and reproduce the grade?
+
+Turn one recurring mistake into a deterministic test. For example, reject a finding whose line number falls outside the diff. Run the test on the previous failure and on a valid finding before adding it to CI.
+
+[Source](https://openai.com/index/harness-engineering/)
+
 ## Key Takeaway
 
 The harness is complete. From a single `while True` loop in [session 1](/en/s01-the-agent-loop), you built a system where multiple agents autonomously coordinate to perform complex work in parallel -- with planning, isolation, safety, observability, and production readiness baked in. The model provides the intelligence. The code you wrote is the harness that makes that intelligence useful, safe, and reliable. You did not learn 16 disconnected ideas. You learned 16 layers of the same system, each building on the last. Now you know how to build it from scratch.

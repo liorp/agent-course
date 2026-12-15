@@ -15,7 +15,7 @@ beginnerConcepts:
   - question: "What is streaming?"
     answer: "Instead of waiting for the entire LLM response at once, streaming delivers tokens as they're generated — like watching someone type. This makes the agent feel responsive even on long generations and lets you show real-time progress."
   - question: "What is model routing?"
-    answer: "Using different models for different tasks. Fast, cheap models (Haiku) for simple decisions like 'which tool to call next.' Powerful, expensive models (Opus) for complex reasoning like 'design the architecture.' This cuts costs 60-80% without sacrificing quality."
+    answer: "Using different models for different tasks. Fast, cheap models (Haiku) for simple decisions like 'which tool to call next.' Powerful, expensive models (Opus) for complex reasoning like 'design the architecture.' Measure cost per passing task."
   - question: "What is exponential backoff?"
     answer: "A retry strategy where you wait longer between each attempt: 1s, 2s, 4s, 8s. This prevents hammering a failing API and gives it time to recover. Most production systems use this for all external API calls."
 walkthroughs:
@@ -63,7 +63,7 @@ walkthroughs:
           token_count = count_tokens(messages)
           if token_count < 2000:
               return "claude-haiku-4-5-20251001"
-          return "claude-sonnet-4-6-20250610"
+          return "claude-sonnet-4-6"
     steps:
       - lines: [1, 10]
         annotation: "The production loop integrates everything: tracer records every call, guardrail checks every tool, retries handle failures. This is the Agent Loop after it grew up."
@@ -72,7 +72,7 @@ walkthroughs:
       - lines: [26, 35]
         annotation: "`call_with_retry()` implements exponential backoff for rate limits. Each retry waits 2^attempt seconds (1s, 2s, 4s, 8s). After 4 failures, it raises — don't retry forever."
       - lines: [37, 41]
-        annotation: "`select_model()` routes cheap tasks to Haiku and expensive ones to Sonnet. This simple heuristic (based on context size) can cut costs 60-80%. Production systems use more sophisticated routing."
+        annotation: "`select_model()` routes cheap tasks to Haiku and expensive ones to Sonnet. This simple heuristic (based on context size) needs testing against a fixed baseline. Production systems use more sophisticated routing."
 challenges:
   - tier: "warmup"
     text: "Calculate the cost difference: running 100 agent tasks where each uses 10k input + 2k output tokens. Compare all-Sonnet vs. routing 70% to Haiku."
@@ -100,7 +100,7 @@ Layer production concerns onto the existing harness. You don't rewrite the [agen
 ```
 Streaming      →  Responsive UX, no blank screens
 Retries        →  Survive rate limits and transient failures
-Model routing  →  Cut costs 60-80% without losing quality
+Model routing  →  Compare cost per passing task
 Cost tracking  →  Know what you're spending, stop before you overspend
 Health monitor →  See problems before users report them
 ```
@@ -119,7 +119,7 @@ client = anthropic.Anthropic()
 def stream_response(messages: list) -> anthropic.types.Message:
     """Stream tokens to stdout as they arrive, return the full message."""
     with client.messages.stream(
-        model="claude-sonnet-4-6-20250610",
+        model="claude-sonnet-4-6",
         messages=messages,
         tools=TOOLS,
         max_tokens=8000,
@@ -199,7 +199,7 @@ def select_model(messages: list) -> str:
     token_count = count_tokens(messages)
     if token_count < 2000:
         return "claude-haiku-4-5-20251001"  # fast, cheap
-    return "claude-sonnet-4-6-20250610"     # powerful, expensive
+    return "claude-sonnet-4-6"     # powerful, expensive
 
 def count_tokens(messages: list) -> int:
     """Estimate token count from message content."""
@@ -214,12 +214,12 @@ def count_tokens(messages: list) -> int:
     return total
 ```
 
-Concrete cost calculation: Haiku costs roughly $0.80/M input and $4/M output tokens. Sonnet costs roughly $3/M input and $15/M output tokens. For 100 agent tasks, each using 10k input + 2k output tokens:
+Concrete cost calculation: [Haiku 4.5](https://platform.claude.com/docs/en/about-claude/pricing) costs $1/M input and $5/M output tokens. Sonnet 4.6 costs $3/M input and $15/M output tokens. For 100 agent tasks, each using 10k input + 2k output tokens:
 
 - **All-Sonnet**: 100 x (10k x $3/M + 2k x $15/M) = 100 x ($0.03 + $0.03) = **$6.00**
-- **70% Haiku + 30% Sonnet**: 70 x ($0.008 + $0.008) + 30 x ($0.03 + $0.03) = $1.12 + $1.80 = **$2.92**
+- **70% Haiku + 30% Sonnet**: 70 x ($0.01 + $0.01) + 30 x ($0.03 + $0.03) = $1.40 + $1.80 = **$3.20**
 
-That is a 51% savings with a naive routing heuristic. More sophisticated routing — classifying intent, checking task complexity — pushes savings to 60-80%. The key insight: most agent turns are simple tool dispatch, not deep reasoning.
+This saves about 47% in the example. Replay the same tasks on both routes and include retries in the bill. A cheaper call can still cost more per successful task.
 
 ## Cost Tracking
 
@@ -238,8 +238,8 @@ class CostTracker:
 
     # Pricing per million tokens (update as pricing changes)
     PRICING = {
-        "claude-haiku-4-5-20251001":  {"input": 0.80, "output": 4.00},
-        "claude-sonnet-4-6-20250610": {"input": 3.00, "output": 15.00},
+        "claude-haiku-4-5-20251001":  {"input": 1.00, "output": 5.00},
+        "claude-sonnet-4-6": {"input": 3.00, "output": 15.00},
     }
 
     def record(self, model: str, input_tokens: int, output_tokens: int):

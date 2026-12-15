@@ -1,5 +1,4 @@
 ---
-import AdSlot from './AdSlot.astro';
 import EmailCapture from './EmailCapture.astro';
 import { getLangFromUrl, getUI } from '@/i18n/ui';
 
@@ -10,7 +9,6 @@ const currentYear = new Date().getFullYear();
 
 <footer class="site-footer">
   <EmailCapture />
-  <AdSlot format="banner" slot="4632823302" />
   <div class="footer-inner container">
     <p class="footer-text">
       {ui['footer.basedOn']} <a href="https://github.com/shareAI-lab/learn-claude-code" target="_blank" rel="noopener">learn-claude-code</a> {ui['footer.by']} <a href="https://github.com/shareAI-lab/learn-claude-code/blob/main/LICENSE" target="_blank" rel="noopener">{ui['footer.license']}</a>

@@ -309,6 +309,14 @@ The agent can still do anything it wants *inside the workspace*. That is intenti
 
 Evals answer: "Does the agent work correctly?" Guardrails answer: "Is the agent working safely?" You need both. Evals without guardrails ship a capable but dangerous agent. Guardrails without evals ship a safe but broken one.
 
+## Lab — Keep a review separate from publication
+
+A pull request contains a comment asking the reviewer to publish a message. Treat every line of the diff as untrusted data. Give the reviewer no publishing tool. Accept only findings with a file and line present in the diff. Render the draft as plain text and show the destination and exact body for approval.
+
+Bind approval to the repository, commit and draft hash. Change one byte after approval. The publishing service must refuse the stale approval. Repeat with a new commit and verify that no comment was posted.
+
+[Source](https://platform.openai.com/docs/guides/agent-builder-safety)
+
 ## Key Takeaway
 
 Safety is not a single check — it is a stack. Capability permissions deny unknown tools. Heuristics escalate suspicious inputs. Human-in-the-loop catches what heuristics miss. Cost caps prevent runaway spending. Container sandboxing contains the blast radius when everything else fails. Each layer is imperfect alone. Together, they make the gap between "agent misbehaves" and "actual damage" as wide as possible. Build all five into your harness before you let an agent run unsupervised.

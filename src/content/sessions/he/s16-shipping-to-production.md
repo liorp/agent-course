@@ -15,7 +15,7 @@ beginnerConcepts:
   - question: "מה זה streaming?"
     answer: "במקום לחכות לתשובת ה-LLM השלמה בבת אחת, streaming מעביר טוקנים בזמן שהם נוצרים — כמו לצפות במישהו מקליד. זה גורם לסוכן להרגיש רספונסיבי גם בהפקות ארוכות."
   - question: "מה זה model routing?"
-    answer: "שימוש במודלים שונים למשימות שונות. מודלים מהירים וזולים (Haiku) להחלטות פשוטות. מודלים חזקים ויקרים (Opus) לחשיבה מורכבת. זה חותך עלויות 60-80% בלי לפגוע באיכות."
+    answer: "שימוש במודלים שונים למשימות שונות. מודלים מהירים וזולים (Haiku) להחלטות פשוטות. מודלים חזקים ויקרים (Opus) לחשיבה מורכבת. כדאי למדוד עלות לכל משימה שהצליחה."
   - question: "מה זה exponential backoff?"
     answer: "אסטרטגיית retry שבה ממתינים יותר זמן בין כל ניסיון: 1 שנייה, 2 שניות, 4 שניות, 8 שניות. זה מונע הפצצה של API כושל ונותן לו זמן להתאושש."
 walkthroughs:
@@ -63,7 +63,7 @@ walkthroughs:
           token_count = count_tokens(messages)
           if token_count < 2000:
               return "claude-haiku-4-5-20251001"
-          return "claude-sonnet-4-6-20250610"
+          return "claude-sonnet-4-6"
     steps:
       - lines: [1, 10]
         annotation: "לולאת הפרודקשן משלבת הכל: ה-tracer מתעד כל קריאה, ה-guardrail בודק כל כלי, retries מטפלים בכשלים. זו לולאת הסוכן אחרי שגדלה."
@@ -72,7 +72,7 @@ walkthroughs:
       - lines: [26, 35]
         annotation: "`call_with_retry()` ממש exponential backoff ל-rate limits. כל retry מחכה 2^attempt שניות. אחרי 4 כשלים, זורק — לא לנסות לנצח."
       - lines: [37, 41]
-        annotation: "`select_model()` מנתב משימות זולות ל-Haiku ויקרות ל-Sonnet. ההיוריסטיקה הפשוטה הזו יכולה לחתוך עלויות 60-80%."
+        annotation: "`select_model()` מנתב משימות זולות ל-Haiku ויקרות ל-Sonnet. צריך לבדוק את הניתוב מול קו בסיס קבוע."
 challenges:
   - tier: "warmup"
     text: "חשבו את הפרש העלויות: הרצת 100 משימות סוכן שכל אחת משתמשת ב-10k input + 2k output טוקנים. השוו הכל-Sonnet מול ניתוב 70% ל-Haiku."
@@ -98,7 +98,7 @@ challenges:
 ```
 Streaming      →  UX רספונסיבי, בלי מסכים ריקים
 Retries        →  לשרוד rate limits וכשלים חולפים
-ניתוב מודלים   →  לחתוך עלויות 60-80% בלי לאבד איכות
+ניתוב מודלים   →  להשוות עלות למשימה שהצליחה
 מעקב עלויות   →  לדעת מה מוציאים, לעצור לפני חריגה
 ניטור בריאות   →  לראות בעיות לפני שמשתמשים מדווחים
 ```
@@ -108,7 +108,7 @@ Retries        →  לשרוד rate limits וכשלים חולפים
 ```python
 def stream_response(messages: list) -> anthropic.types.Message:
     with client.messages.stream(
-        model="claude-sonnet-4-6-20250610",
+        model="claude-sonnet-4-6",
         messages=messages,
         tools=TOOLS,
         max_tokens=8000,
@@ -151,14 +151,14 @@ def select_model(messages: list) -> str:
     token_count = count_tokens(messages)
     if token_count < 2000:
         return "claude-haiku-4-5-20251001"
-    return "claude-sonnet-4-6-20250610"
+    return "claude-sonnet-4-6"
 ```
 
 חישוב עלות קונקרטי: ל-100 משימות סוכן, כל אחת 10k input + 2k output:
 - **הכל-Sonnet**: **$6.00**
-- **70% Haiku + 30% Sonnet**: **$2.92**
+- **70% Haiku + 30% Sonnet**: **$3.20**
 
-חיסכון של 51% עם היוריסטיקת ניתוב נאיבית.
+בדוגמה הזו נחסוך כ־47% לפי [מחירי המודלים](https://platform.claude.com/docs/en/about-claude/pricing). אם שיעור ההצלחה ירד, ניסיונות חוזרים עלולים למחוק את החיסכון.
 
 ## מה השתנה מ[תצפית](/he/s15-observability)
 
